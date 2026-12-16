@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /resultados/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['puntos', 'actualizadoEn'])
+        && request.resource.data.puntos is int
+        && request.resource.data.puntos >= 0
+        && request.resource.data.puntos <= 6
+        && request.resource.data.actualizadoEn == request.time;
+    }
+  }
+}
